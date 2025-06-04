@@ -73,6 +73,40 @@ runner = "bootimage runner"
 
 ```
 
+```
+x86_64-rust_os.json
+{
+  "llvm-target": "x86_64-unknown-none",
+  "data-layout": "e-m:e-i64:64-f80:128-n8:16:32:64-S128",
+  "arch": "x86_64",
+  "os": "none",
+  "executables": true,
+  "linker-flavor": "ld.lld",
+  "linker": "rust-lld",
+  "panic-strategy": "abort",
+  "disable-redzone": true,
+  "features": "-mmx,-sse,+soft-float"
+}
+
+```
+```
++--------------------+----------------------------------------------------------------------------------+
+| Field              | Description                                                                      |
++--------------------+----------------------------------------------------------------------------------+
+| llvm-target        | LLVM backend architecture we compile for (x86_64 with no OS)                    |
+| data-layout        | Memory and data alignment configuration for the target                          |
+| arch               | CPU architecture (here: x86_64)                                                 |
+| os                 | Tells Rust we have no operating system (none)                                   |
+| executables        | We are building an executable (not a library or shared object)                  |
+| linker-flavor      | Type of linker tool (use ld.lld)                                                |
+| linker             | Actual linker to use (rust-lld, provided by Rust toolchain)                     |
+| panic-strategy     | What to do on panic: we abort instead of unwinding                              |
+| disable-redzone    | Required for interrupt handlers; disables a small stack area used by LLVM       |
+| features           | Disables SIMD features, enables software float (needed for bare metal)          |
++--------------------+----------------------------------------------------------------------------------+
+
+```
+
 **Step 5: Cargo.toml**
 
 Configure your package and bootimage.
