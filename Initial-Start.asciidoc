@@ -1,0 +1,92 @@
+## Chapter 1: Welcome to the RejectedAgainOS wiki!## 
+
+RejectedAgainOS is Rust based OS... exciting project! 
+
+* Boots on a computer (or emulator like QEMU)
+* Prints Hello World on screen``
+* Uses no standard library
+* Is built from scratch using only Rust
+
+**Step 1: Setup Tools**
+```
+ rustup default nightly
+ rustup component add rust-src llvm-tools-preview
+ cargo install bootimage
+ sudo apt install qemu-system-x86
+```
+```
++---------------------+---------------------------------------------+---------------------------------------------------------------+
+| Tool                | Why You Need It                             | Setup Command                                                 |
++---------------------+---------------------------------------------+---------------------------------------------------------------+
+| rustup              | Install and manage Rust versions            | Already used in cargo setup                                   |
+| Rust Nightly        | Required for unstable no_std features       | rustup default nightly                                        |
+| rust-src            | Needed to compile core lib for no_std       | rustup component add rust-src                                 |
+| llvm-tools-preview  | Used by bootimage and custom linking        | rustup component add llvm-tools-preview                       |
+| bootimage           | Builds a bootable OS image                  | cargo install bootimage                                       |
+| QEMU                | Emulates hardware to test your OS           | sudo apt install qemu-system-x86 (Linux)                      |
++---------------------+---------------------------------------------+---------------------------------------------------------------+
+```
+**Step 2: Create Project**
+
+`cargo init --bin RejectedAgainOS
+ mkdir .cargo`
+
+**Step 3: File Structure**
+Create the following files and folders:
+```
+ RejectedAgainOS/
+ ├── .cargo/
+ │   └── config.toml
+ ├── src/
+ │   └── main.rs
+ ├── x86_64-rust_os.json
+ └── Cargo.toml
+```
+
+**Step 4: Configure Cargo**
+
+`.cargo/config.toml`
+This ensure that Cargo knows how to build your Rust project for a bare-metal OS using a custom target and a special runner(bootimage).
+
+There will be 2 files:
+
+* `.cargo/config.toml` --> tells Cargo what target and runner to use
+
+* `x86_64-rust_os.json` --> defines your custom CPU architecture target
+```
+.cargo/config.toml
+[build]
+target = "x86_64-rust_os.json"
+[target.x86_64-rust_os.json]
+runner = "bootimage runner"
+```
+
+```
++-------------------------------+-------------------------------------------------------------------------+
+| Section                       | Meaning                                                                 |
++-------------------------------+-------------------------------------------------------------------------+
+| [build]                       | Default build configuration for this project                            |
+| target = "...json"            | Use a custom target specification (instead of default like x86_64)      |
+| [target.x86_64-rust_os.json]  | Target-specific settings                                                |
+| runner = "bootimage runner"   | Use bootimage to run the kernel after building                          |
++-------------------------------+-------------------------------------------------------------------------+
+
+```
+
+**Step 5: Cargo.toml**
+
+Configure your package and bootimage.
+
+**Step 6: Write the Kernel**
+
+* Defines a _start() function that acts as the OS entry point
+* Writes "Hello" to the VGA text buffer
+* Loops forever to prevent crashing
+
+**Step 7: Build and Run**
+
+`cargo bootimage
+ target/x86_64-rust_os/debug/bootimage-rust_os.bin
+ qemu-system-x86_64 -drive format=raw,file=target/x86_64-rust_os/debug/bootimage-rust_os.bin`
+
+
