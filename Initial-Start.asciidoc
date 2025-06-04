@@ -106,6 +106,14 @@ x86_64-rust_os.json
 +--------------------+----------------------------------------------------------------------------------+
 
 ```
+When you run cargo build or cargo bootimage, Cargo:
+
+* Loads .cargo/config.toml
+* Sees that the target is x86_64-rust_os.json
+* Uses that JSON file to compile for bare metal x86_64
+* Builds your code using bootimage as a runner
+
+
 
 **Step 5: Cargo.toml**
 
